@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark-galaxy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhoneLink – Turn your phone into a remote</title>
+<meta name="description" content="Control your slides, media, and whiteboard from your phone.">
+<link rel="stylesheet" href="common.css">
+<style>
+  .dash-layout{display:grid;grid-template-columns:1fr;min-height:100vh;gap:0;background:var(--bg-primary)}
+  .landing {
+    padding: clamp(2rem, 5vw, 5rem);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .landing::before{content:'';position:absolute;inset:0 20% 0 20%;border-radius:50%;background:linear-gradient(135deg,var(--accent-glow),var(--accent2-glow));filter:blur(80px);opacity:.6;animation:float 7s ease-in-out infinite;pointer-events:none}
+  .landing-copy {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .landing-kicker{font-family:'JetBrains Mono',monospace;display:inline-flex;align-items:center;gap:.45rem;padding:.45rem .75rem;border-radius:999px;background:none;border:none;color:var(--text-secondary);font-weight:800;font-size:.7rem;text-transform:uppercase;letter-spacing:.3em;margin-bottom:1.5rem}
+  .landing h1{font-family:'Space Grotesk',sans-serif;font-style:normal;font-size:clamp(2.5rem,6vw,5.5rem);line-height:1.05;letter-spacing:-.03em;font-weight:800;margin-bottom:1rem}
+  .landing h1 span.highlight{background:none;color:var(--text-secondary);-webkit-text-fill-color:var(--text-secondary);-webkit-background-clip:border-box;}
+  .landing p{color:var(--text-secondary);font-size:clamp(1rem,1.5vw,1.25rem);margin-bottom:2rem;max-width: 800px;margin-left:auto;margin-right:auto;}
+  
+  .glow-text {
+    color: var(--text-primary);
+    -webkit-text-fill-color: var(--text-primary);
+    text-shadow: 0 0 10px var(--accent-glow), 0 0 20px var(--accent-glow);
+    font-weight: 800;
+    position: relative;
+    display: inline-block;
+    animation: textGlowPulse 4s ease-in-out infinite;
+  }
+  @keyframes textGlowPulse {
+    0%, 100% { text-shadow: 0 0 10px var(--accent-glow), 0 0 20px var(--accent-glow); opacity: 1; }
+    50% { text-shadow: 0 0 20px var(--accent), 0 0 40px var(--accent-glow); opacity: 0.98; }
+  }
+
+  .btn-primary:hover {
+    box-shadow: 0 0 25px var(--accent-glow), 0 0 50px var(--accent-glow);
+    transform: translateY(-2px);
+  }
+
+  /* Double Glow Button */
+  .try-now {
+    display: inline-block;
+    padding: 0.9rem 2rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: white;
+    background: #111a2e;
+    border: 1px solid #3b82f6;
+    border-radius: 60px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    text-decoration: none;
+    font-family: inherit;
+  }
+
+  .try-now::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, #3b82f6, transparent);
+    transition: left 0.5s ease;
+    z-index: -1;
+  }
+
+  .try-now:hover::before {
+    left: 100%;
+  }
+
+  .try-now:hover {
+    transform: scale(1.02);
+    box-shadow: 0 0 18px #3b82f6, inset 0 0 8px #3b82f6;
+    border-color: #60a5fa;
+  }
+
+  .try-now:active {
+    transform: scale(0.98);
+  }
+
+  .compare-table {
+    width: 100%;
+    max-width: 900px;
+    margin: 4rem auto 2rem;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--bg-card);
+    border: 1px solid var(--border-glass);
+    box-shadow: var(--shadow-lg);
+    text-align: left;
+    backdrop-filter: blur(var(--blur));
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  .compare-table:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 50px rgba(255, 255, 255, 0.05);
+  }
+  .compare-table th, .compare-table td {
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid var(--border-glass);
+    font-size: 1.15rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+  .compare-table tbody tr:hover td {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-primary);
+  }
+  .compare-table th { 
+    background: var(--bg-secondary);
+    font-weight: 800; 
+    color: var(--text-secondary); 
+    text-transform: uppercase; 
+    letter-spacing: 0.1em; 
+    font-size: 1rem; 
+  }
+  .compare-table td {
+    color: var(--text-secondary);
+  }
+  .compare-table th:nth-child(2) { color: var(--text-primary); font-weight: 900; background: rgba(124, 58, 237, 0.1); }
+  .compare-table td:nth-child(2) { color: var(--text-primary); font-weight: 700; background: rgba(124, 58, 237, 0.05); }
+  .compare-table tr:last-child td { border-bottom: none; }
+  
+  /* Dashboard layout compact updates */
+  .dash-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+  .dash-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.5rem;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-glass);
+    z-index: 10;
+  }
+  .dash-main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+  .dash-sidebar {
+    width: 320px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-glass);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    overflow-y: auto;
+  }
+  .dash-content {
+    flex: 1;
+    padding: 1.5rem;
+    overflow-y: auto;
+    position: relative;
+  }
+  
+  .qr-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.5rem;
+    padding: 1.5rem;
+    border-radius: var(--radius);
+  }
+  .qr-img{width:180px;height:180px;border-radius:12px;border:2px solid var(--border-glass);padding:6px;background:rgba(0,0,0,.4);image-rendering:pixelated}
+  
+  .url-display {
+    font-size: 0.75rem;
+    color: var(--accent);
+    word-break: break-all;
+    background: var(--bg-glass-strong);
+    padding: 0.4rem 0.6rem;
+    border-radius: var(--radius-xs);
+    width: 100%;
+  }
+  
+  .mode-switch-top {
+    display: flex;
+    gap: 0.5rem;
+    background: var(--bg-glass);
+    padding: 0.5rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-glass);
+  }
+  .mode-switch-top button {
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius);
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    transition: all 0.3s var(--spring);
+  }
+  .mode-switch-top button.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    box-shadow: 0 0 15px var(--accent-glow);
+  }
+
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--danger);flex-shrink:0}
+  .status-dot.online{background:var(--success);animation:pulse 2s infinite}
+  
+  /* Whiteboard canvas specific */
+  .whiteboard-stage{width:100%;height:min(70vh,600px);min-height:450px;border-radius:var(--radius);overflow:hidden;background:#fff;border:2px solid #000;box-shadow:var(--shadow-lg);position:relative}
+  .whiteboard-stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+  
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    animation: fadeIn 0.3s ease-out;
+  }
+</style>
+</head>
+<body>
+
+<!-- Landing View -->
+<div id="landingView">
+  <section class="landing" id="home">
+    <div class="landing-copy animate-fade">
+      <div class="landing-kicker">Empower Your Classroom with Seamless Control</div>
+      <h1><span class="glow-text">PhoneLink</span> makes your phone a <span class="highlight">magic wand</span>.</h1>
+      <p>Whether you are presenting slides, organizing a collaborative whiteboard session, or controlling media for your students, PhoneLink turns your smartphone into a powerful controller for your laptop or smartboard.</p>
+      <button class="try-now" style="margin-bottom: 2rem;" onclick="openDashboard()">Try Now</button>
+    </div>
+  </section>
+
+  <!-- Scrolling Features Swirl -->
+  <div class="swirl-container" id="featuresSwirl">
+    <div class="swirl-sticky">
+      <!-- Glow background for the 3D spiral -->
+      <div style="position:absolute; width:600px; height:600px; background:radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 60%); pointer-events:none; z-index:-1; transform:translateZ(-500px);"></div>
+      <div class="swirl-card" id="swirl-0">
+        <div class="s-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg></div>
+        <h3>Presentation</h3>
+        <p>Control lesson slides seamlessly with next/prev and laser pointer.</p>
+      </div>
+      <div class="swirl-card" id="swirl-1">
+        <div class="s-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><line x1="3" x2="21" y1="9" y2="9"/><path d="M9 21V9"/></svg></div>
+        <h3>Whiteboard</h3>
+        <p>Instantly sketch and brainstorm with students on a shared zero-lag canvas.</p>
+      </div>
+      <div class="swirl-card" id="swirl-2">
+        <div class="s-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M2 14h20"/><path d="M12 14v6"/></svg></div>
+        <h3>Media</h3>
+        <p>Control educational videos and audio playback from anywhere in the room.</p>
+      </div>
+      <div class="swirl-card" id="swirl-3">
+        <div class="s-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.01"/><path d="M10 8h.01"/><path d="M14 8h.01"/><path d="M18 8h.01"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/><path d="M7 16h10"/></svg></div>
+        <h3>Keyboard & Mouse</h3>
+        <p>Remote typing and smooth cursor control for quick laptop navigation.</p>
+      </div>
+      <div class="swirl-card" id="swirl-4">
+        <div class="s-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+        <h3>Custom Keys</h3>
+        <p>Create specific macro buttons to automate your most-used classroom apps!</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="landing" style="padding-top: 0;">
+    <h2 class="title" style="margin-bottom: 1rem;">Why <span class="glow-text">PhoneLink</span> is the best choice</h2>
+    <table class="compare-table animate-slide">
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th>PhoneLink</th>
+          <th>Traditional Clickers</th>
+          <th>Screen Mirror Apps</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>No Installation Needed</td>
+          <td><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="inline-block text-success mr-2" style="filter: drop-shadow(0 0 8px var(--success))"><circle cx="12" cy="12" r="10"/><polyline points="9 11 12 14 22 4"/></svg> Browser based</td>
+          <td><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="inline-block text-muted mr-2" opacity="0.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> USB Dongle</td>
+          <td><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="inline-block text-muted mr-2" opacity="0.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Store App</td>
+        </tr>
+        <tr>
+          <td>Multi-Mode Control</td>
+          <td><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="inline-block text-success mr-2" style="filter: drop-shadow(0 0 8px var(--success))"><circle cx="12" cy="12" r="10"/><polyline points="9 11 12 14 22 4"/></svg> 5 Modes</td>
+          <td><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="inline-block text-muted mr-2" opacity="0.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Click only</td>
+          <td><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="inline-block text-muted mr-2" opacity="0.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> View only</td>
+        </tr>
+        <tr>
+          <td>Interactive Whiteboard</td>
+          <td><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="inline-block text-success mr-2" style="filter: drop-shadow(0 0 8px var(--success))"><circle cx="12" cy="12" r="10"/><polyline points="9 11 12 14 22 4"/></svg> Advanced</td>
+          <td><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="inline-block text-muted mr-2" opacity="0.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> None</td>
+          <td><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="inline-block text-muted mr-2" opacity="0.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Limited</td>
+        </tr>
+        <tr>
+          <td>Latency</td>
+          <td><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="inline-block text-success mr-2" style="filter: drop-shadow(0 0 8px var(--success))"><circle cx="12" cy="12" r="10"/><polyline points="9 11 12 14 22 4"/></svg> Ultra-Low</td>
+          <td><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="inline-block text-success mr-2" style="filter: drop-shadow(0 0 8px var(--success))"><circle cx="12" cy="12" r="10"/><polyline points="9 11 12 14 22 4"/></svg> Instant</td>
+          <td><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="inline-block text-warning mr-2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> High</td>
+        </tr>
+        <tr>
+          <td>Cost</td>
+          <td style="font-weight: 900; color: var(--text-primary);">FREE</td>
+          <td>$20+</td>
+          <td>Subscription</td>
+        </tr>
+      </tbody>
+    </table>
+    <button class="try-now" style="margin-top: 3rem;" onclick="openDashboard()">Try Now</button>
+  </section>
+</div>
+
+<!-- Dashboard View (QR & App) -->
+<div id="dashboardView" class="dash-container hidden">
+  <div class="dash-header">
+    <div style="font-weight: 900; font-size: 1.2rem; display: flex; align-items: center; gap: .5rem;">
+      <div style="width:24px;height:24px;border-radius:6px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#000;font-size:12px;font-weight:900;">PL</div>
+      <span>PhoneLink</span>
+    </div>
+    
+    <div class="mode-switch-top">
+      <button class="active" data-mode="presentation" onclick="switchMode('presentation')">Presentation</button>
+      <button data-mode="media" onclick="switchMode('media')">Media</button>
+      <button data-mode="keyboard" onclick="switchMode('keyboard')">Mouse & Keys</button>
+      <button data-mode="whiteboard" onclick="switchMode('whiteboard')">Whiteboard</button>
+      <button data-mode="keyboard-builder" onclick="switchMode('keyboard-builder')">Custom Keys</button>
+    </div>
+
+    <div style="display: flex; gap: .5rem;">
+      <button class="btn btn-icon" title="Theme Settings" onclick="openDashboardSettings()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button class="btn btn-icon" title="Fullscreen" onclick="requestAppFullscreen()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+    </div>
+  </div>
+
+  <div class="dash-main">
+    <aside class="dash-sidebar">
+      <div class="glass qr-box">
+        <div class="label">Scan to Connect</div>
+        <img id="qrImg" class="qr-img" src="" alt="QR Code">
+        <div class="url-display" id="qrLink"></div>
+        <button class="btn btn-sm" onclick="regenerateSession()"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> New Session</button>
+      </div>
+
+      <div class="glass" style="padding:1rem;border-radius:var(--radius)">
+        <div class="label">Status</div>
+        <div style="display:flex; align-items:center; gap:.5rem; margin-top:.5rem;">
+          <span id="statusDot" class="status-dot"></span>
+          <span id="statusText" style="font-weight:700;">Waiting for phone…</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-top:.8rem; font-size:.75rem; color:var(--text-muted)">
+          <span>RTT: <span id="rttVal">--</span>ms</span>
+          <span id="rtcStatus">WebRTC: <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+        </div>
+      </div>
+      
+      <!-- Nut-js fallback warning -->
+      <div id="nutWarning" class="hidden" style="padding:.8rem;border-radius:var(--radius-xs);background:rgba(255,165,2,.1);border:1px solid rgba(255,165,2,.2);font-size:.75rem;color:var(--warning)">
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;margin-right:2px"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Native input (nut.js) not available natively in this environment. Input forwarded to dashboard logs.
+      </div>
+      
+      <!-- Input logger -->
+      <div class="glass" style="padding:1rem;border-radius:var(--radius)">
+        <div class="label">Input Received</div>
+        <div id="inputLog" style="height: 120px; overflow-y:auto; overflow-x:hidden; font-family:var(--font-mono); font-size:0.75rem; color:var(--text-secondary); margin-top:.5rem;">
+          No inputs yet.
+        </div>
+      </div>
+    </aside>
+
+    <main class="dash-content">
+      <!-- Presentation -> Just show basic guide or blank screen -->
+      <div id="panelPresentation" class="panel">
+        <h2 style="font-size: 1.5rem; font-weight:800;">Presentation Mode</h2>
+        <p style="color:var(--text-secondary)">Your phone is now acting as a clicker. Press Next/Prev. See the laser pointer below if used.</p>
+        <div class="slide-laser-stage" id="slideLaserStage" style="width:100%; aspect-ratio: 16/9; background:#111; max-height:400px; border-radius:var(--radius); position:relative;">
+          <span style="color:#555">Laser Pointer Area</span>
+          <div class="laptop-laser-dot" id="laptopLaserDot" style="position:absolute; width:16px; height:16px; background:#ff2a2a; border-radius:50%; opacity:0; pointer-events:none; box-shadow: 0 0 10px #ff2a2a;"></div>
+        </div>
+      </div>
+
+      <!-- Media -->
+      <div id="panelMedia" class="panel hidden">
+        <h2 style="font-size: 1.5rem; font-weight:800;">Media Mode</h2>
+        <div style="display:flex; gap:.5rem;">
+          <input type="url" class="input" id="mediaUrl" placeholder="Paste YouTube embed URL here...">
+          <button class="btn btn-primary" onclick="loadMedia()">Load Media</button>
+        </div>
+        <iframe id="mediaFrame" src="" style="width:100%; aspect-ratio:16/9; border:none; border-radius:var(--radius); background:#000;"></iframe>
+      </div>
+
+      <!-- Keyboard -->
+      <div id="panelKeyboard" class="panel hidden">
+        <h2 style="font-size: 1.5rem; font-weight:800;">Keyboard & Mouse</h2>
+        <p style="color:var(--text-secondary)">Use your phone's trackpad and keyboard. Inputs are captured in the sidebar logs.</p>
+      </div>
+
+      <!-- Whiteboard -->
+      <div id="panelWhiteboard" class="panel hidden">
+        <h2 style="font-size: 1.5rem; font-weight:800;">Whiteboard</h2>
+        <div class="toolbar" id="laptopWhiteboardRoot" style="margin-bottom:0.8rem;">
+          <button class="btn btn-sm" data-wb-tool="pen" title="Pen"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="m2 2 5 5"/><path d="m8.5 8.5 7 7"/></svg></button>
+          <button class="btn btn-sm" data-wb-tool="eraser" title="Eraser"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.9-9.9c1-1 2.5-1 3.4 0l4.3 4.3c1 1 1 2.5 0 3.4l-9.9 9.9c-1 1-2.5 1-3.4 0z"/><path d="m22 21-8.2-.1"/><path d="m17 11-8 8"/></svg></button>
+          <button class="btn btn-sm" data-wb-tool="rect" title="Rectangle"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg></button>
+          <button class="btn btn-sm" data-wb-tool="diamond" title="Diamond"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L20 12L12 21L4 12L12 3Z"/></svg></button>
+          <button class="btn btn-sm" data-wb-tool="ellipse" title="Ellipse"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg></button>
+          <button class="btn btn-sm" data-wb-tool="line" title="Line"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L19 5"/></svg></button>
+          <button class="btn btn-sm" data-wb-tool="arrow" title="Arrow"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+    <button class="btn btn-sm" data-wb-tool="text" title="Text"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></svg></button>
+          <input type="color" class="color-swatch" data-wb-color value="#111111" title="Color">
+          <input type="range" class="slider" data-wb-size min="1" max="14" value="4" style="max-width:120px" title="Stroke size">
+          <button class="btn btn-sm" data-wb-undo title="Undo"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-15 9 9 0 0 0-6 2.3L3 7"/></svg></button>
+          <button class="btn btn-sm" data-wb-redo title="Redo"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-15 9 9 0 0 1 6 2.3L21 7"/></svg></button>
+          <button class="btn btn-sm btn-danger" data-wb-clear title="Clear"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg></button>
+          <button class="btn btn-sm btn-success" data-wb-export title="Export PNG"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg></button>
+        </div>
+        <div class="whiteboard-stage"><canvas id="laptopWhiteboardCanvas"></canvas></div>
+      </div>
+
+      <!-- Builder -->
+      <div id="panelKeyboardBuilder" class="panel hidden">
+        <h2 style="font-size: 1.5rem; font-weight:800;">Custom Keyboard Preview</h2>
+        <p style="color:var(--text-secondary)">Build keys on your phone, and see the preview here in real-time.</p>
+        <div id="customKbPreview" style="min-height: 400px; border-radius: var(--radius); border: 1px solid var(--border-glass); background: var(--bg-glass); position: relative; padding: 1rem;">
+          Waiting for layout from phone...
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="screen-laser-dot" id="screenLaserDot"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="common.js"></script>
+<script src="whiteboard-core.js"></script>
+<script>
+// --- Swirling Animation Logic ---
+window.addEventListener('scroll', () => {
+    const sw = document.getElementById('featuresSwirl');
+    if (!sw) return;
+    const rect = sw.getBoundingClientRect();
+    const sectionTop = rect.top;
+    const sectionHeight = rect.height - window.innerHeight;
+    
+    let p = -sectionTop / sectionHeight;
+    p = Math.max(0, Math.min(1, p));
+    
+    // Add hold at boundaries
+    const hold = 0.2;
+    let adjustedP = 0;
+    if (p < hold) adjustedP = 0;
+    else if (p > 1 - hold) adjustedP = 1;
+    else adjustedP = (p - hold) / (1 - 2 * hold);
+    
+    const maxSpiralAngle = (4 / 5) * Math.PI * 2;
+    const spiralAngle = adjustedP * maxSpiralAngle;
+    
+    for(let i=0; i<5; i++) {
+        const card = document.getElementById(`swirl-${i}`);
+        
+        // Base angle for this card on the cylinder
+        const baseAngle = (i / 5) * Math.PI * 2;
+        let currentAngle = baseAngle - spiralAngle;
+        
+        // Normalize angle to be between -PI and PI
+        while(currentAngle > Math.PI) currentAngle -= Math.PI * 2;
+        while(currentAngle < -Math.PI) currentAngle += Math.PI * 2;
+
+        // Apply a "pause" effect at the center (angle 0)
+        // This transformation makes the angle move slower when it's near zero
+        const pauseStrength = 0.5;
+        const visualAngle = currentAngle * (1 - pauseStrength * Math.exp(-15 * currentAngle * currentAngle));
+        
+        // Calculate 3D position using the visualAngle
+        const radius = 450; 
+        const x = Math.sin(visualAngle) * radius;
+        const z = Math.cos(visualAngle) * radius - radius;
+        
+        const yOffset = visualAngle * 180;
+        
+        // Opacity and Rotation
+        let op = 1 - Math.abs(visualAngle) / 1.2;
+        if (op < 0) op = 0;
+        let rotY = visualAngle * (180/Math.PI);
+        
+        // Scale effect when centering
+        const proximity = Math.exp(-12 * visualAngle * visualAngle);
+        const scale = 1 + (0.15 * proximity); 
+        
+        card.style.opacity = op;
+        card.style.transform = `translate3d(${x}px, ${yOffset}px, ${z}px) rotateY(${rotY}deg) scale(${scale})`;
+        card.style.zIndex = Math.round((Math.cos(visualAngle) + 1) * 100);
+        card.style.visibility = op > 0 ? 'visible' : 'hidden';
+
+        // Enhanced glowPulse effect when front and center
+        const glowIntensity = Math.pow(proximity, 2.5);
+        if (glowIntensity > 0.01) {
+            const glowSize = 40 * glowIntensity;
+            const innerGlow = 20 * glowIntensity;
+            card.style.boxShadow = `0 0 ${glowSize}px var(--accent-glow), inset 0 0 ${innerGlow}px var(--accent-glow)`;
+            card.style.borderColor = `color-mix(in srgb, var(--accent) ${glowIntensity * 100}%, var(--border-glass))`;
+            card.style.background = `color-mix(in srgb, var(--accent) ${glowIntensity * 8}%, var(--bg-secondary))`;
+        } else {
+            card.style.boxShadow = '';
+            card.style.borderColor = '';
+            card.style.background = '';
+        }
+    }
+});
+
+// --- Dashboard Logic ---
+let currentMode = 'presentation';
+let laptopWhiteboard;
+
+function openDashboard() {
+  document.getElementById('landingView').style.display = 'none';
+  document.getElementById('dashboardView').classList.remove('hidden');
+  document.documentElement.scrollTop = 0;
+  initSession();
+}
+
+async function initSession() {
+  const sid = await PhoneBridge.createSession();
+  PhoneBridge.joinAsLaptop(sid);
+  await loadQR(sid, currentMode);
+  await PhoneBridge.setupWebRTC(false);
+  
+  fetch('/api/nut-status').then(r=>r.json()).then(d=>{
+    if(!d.available) document.getElementById('nutWarning').classList.remove('hidden');
+  }).catch(()=>{});
+
+  initWhiteboard();
+}
+
+async function loadQR(sid, mode) {
+  try {
+    const data = await PhoneBridge.getQR(sid, mode);
+    document.getElementById('qrImg').src = data.qr;
+    document.getElementById('qrLink').textContent = data.url;
+  } catch(e) { console.error('QR error', e); }
+}
+
+async function regenerateSession() {
+  const sid = await PhoneBridge.createSession();
+  PhoneBridge.joinAsLaptop(sid);
+  await loadQR(sid, currentMode);
+  Toast.show('New session created', 'success');
+}
+
+function switchMode(mode, broadcast = true) {
+  currentMode = mode === 'builder' ? 'keyboard-builder' : mode;
+  
+  document.querySelectorAll('.mode-switch-top button').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === currentMode);
+  });
+  
+  document.querySelectorAll('.dash-content .panel').forEach(p => p.classList.add('hidden'));
+  
+  const panelMap = {presentation:'panelPresentation',media:'panelMedia',keyboard:'panelKeyboard',whiteboard:'panelWhiteboard','keyboard-builder':'panelKeyboardBuilder'};
+  const panel = document.getElementById(panelMap[currentMode]);
+  if(panel) panel.classList.remove('hidden');
+  
+  if (broadcast) {
+    socket.emit('mode-change', {mode});
+  }
+  
+  if(PhoneBridge.sessionId) loadQR(PhoneBridge.sessionId, currentMode);
+  
+  if(currentMode === 'whiteboard') {
+    setTimeout(()=>laptopWhiteboard?.resize(), 100);
+  }
+}
+
+socket.on('mode-change', data => {
+  const mode = data?.mode === 'builder' ? 'keyboard-builder' : data?.mode;
+  if (!mode || mode === currentMode) return;
+  switchMode(mode, false);
+});
+
+// Logs
+function logInput(type, val) {
+  const log = document.getElementById('inputLog');
+  const d = document.createElement('div');
+  d.style.padding = '2px 0';
+  d.style.borderBottom = '1px solid var(--border-glass)';
+  d.innerHTML = `<span style="color:var(--accent);font-weight:700;">[${type}]</span> ${val}`;
+  log.prepend(d);
+  if(log.children.length > 50) log.lastChild.remove();
+}
+
+socket.on('key-input', d => logInput('KEY', d.key + (d.modifiers?.length ? ' +'+d.modifiers.join('+') : '')));
+socket.on('text-input', d => logInput('TEXT', d.text));
+socket.on('mouse-move', d => logInput('MOVE', `dx:${d.dx?.toFixed(1)} dy:${d.dy?.toFixed(1)}`));
+socket.on('mouse-click', d => logInput('CLICK', d.button));
+socket.on('mouse-scroll', d => logInput('SCROLL', `${d.dx},${d.dy}`));
+
+document.addEventListener('datachannel-message', e => {
+  const raw = e.detail;
+  if(raw instanceof ArrayBuffer) {
+    const f = new Float32Array(raw);
+    logInput('RTC-MOVE', `dx:${f[0]?.toFixed(1)} dy:${f[1]?.toFixed(1)}`);
+  } else {
+    try {
+      const d = JSON.parse(raw);
+      if(d.type==='key') logInput('RTC-KEY', d.key);
+      else if(d.type==='click') logInput('RTC-CLICK', d.button);
+      else if(d.type==='scroll') logInput('RTC-SCROLL', `${d.dx}, ${d.dy}`);
+      else if(d.type==='text') logInput('RTC-TEXT', d.text);
+      else if(d.type==='wb') laptopWhiteboard?.receive(d.event);
+    } catch(ex){}
+  }
+});
+
+socket.on('wb-event', event => laptopWhiteboard?.receive(event));
+
+socket.on('laser-pointer', d => {
+  const dot = document.getElementById('laptopLaserDot');
+  if (!dot) return;
+  dot.style.opacity = d.active ? 1 : 0;
+  if(d.active) {
+    dot.style.left = `${d.x * 100}%`;
+    dot.style.top = `${d.y * 100}%`;
+  }
+});
+
+function initWhiteboard(){
+  laptopWhiteboard = PhoneLinkWhiteboard.create({
+    canvas: document.getElementById('laptopWhiteboardCanvas'),
+    root: document.getElementById('laptopWhiteboardRoot'),
+    send: event => PhoneBridge.sendWhiteboard(event)
+  });
+}
+
+function loadMedia() {
+  const u = document.getElementById('mediaUrl').value;
+  if(u) document.getElementById('mediaFrame').src = u;
+}
+
+socket.on('peer-connected', () => {
+  document.getElementById('statusDot').classList.add('online');
+  document.getElementById('statusText').textContent = 'Phone connected';
+  Toast.show('Phone connected!', 'success');
+});
+socket.on('peer-disconnected', () => {
+  document.getElementById('statusDot').classList.remove('online');
+  document.getElementById('statusText').textContent = 'Disconnected';
+});
+document.addEventListener('rtc-state', e => {
+  document.getElementById('rtcStatus').innerHTML = 'WebRTC: ' + (e.detail === 'connected' ? '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle"><polyline points="20 6 9 17 4 12"/></svg>' : '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>');
+});
+document.addEventListener('rtt-update', e => {
+  document.getElementById('rttVal').textContent = e.detail;
+});
+
+socket.on('custom-kb-layout', d => {
+  const p = document.getElementById('customKbPreview');
+  p.innerHTML = `<div style="font-size:0.9rem; color:var(--text-secondary);">Layout received! ${d.keys?.length} keys configured. Use them on your phone to trigger actions.</div>`;
+});
+
+</script>
+</body>
+</html>
